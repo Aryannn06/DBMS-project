@@ -1,0 +1,145 @@
+{% extends "layout.html" %}
+
+{% block title %}Citizen Complaints{% endblock %}
+
+{% block content %}
+<div class="card" style="margin-bottom: 2rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <h2 style="font-size: 1.15rem; font-weight: 600;">Complaints Register</h2>
+        <button class="btn btn-primary" onclick="openModal('addComplaintModal')">
+            <i class="fa-solid fa-plus"></i> Log Complaint
+        </button>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Ref ID</th>
+                    <th>Time</th>
+                    <th>Location</th>
+                    <th>Status</th>
+                    <th>Handled By</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in complaints %}
+                <tr>
+                    <td>{{ c.Complaint_ID }}</td>
+                    <td>{{ c.Complaint_Time }}</td>
+                    <td style="font-weight: 500;">{{ c.Location }}</td>
+                    <td>
+                        {% if c.Complaint_Status == 'Pending' %}
+                        <span class="badge pending">Pending</span>
+                        {% else %}
+                        <span class="badge resolved">Resolved</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ c.StaffName or '—' }}</td>
+                    <td>
+                        <div style="display: flex; gap: 0.4rem;">
+                            <button class="btn btn-outline btn-sm" data-id="{{ c.Complaint_ID }}" data-loc="{{ c.Location }}" data-status="{{ c.Complaint_Status }}" data-staff="{{ c.Staff_ID or '' }}" onclick="openEditModal(this.dataset.id, this.dataset.loc, this.dataset.status, this.dataset.staff)">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                            <form action="{{ url_for('delete_complaint', id=c.Complaint_ID) }}" method="POST" onsubmit="return confirm('Delete this complaint?');">
+                                <button type="submit" class="btn btn-danger btn-sm"><i class="fa-solid fa-trash"></i></button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6">
+                        <div class="empty-state">
+                            <i class="fa-solid fa-face-smile"></i>
+                            <p>No complaints logged. The city is clean!</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Add Modal -->
+<div class="modal" id="addComplaintModal">
+    <div class="modal-content">
+        <button class="close-btn" onclick="closeModal('addComplaintModal')"><i class="fa-solid fa-xmark"></i></button>
+        <h2 style="margin-bottom: 1.5rem;">Log New Complaint</h2>
+        <form action="{{ url_for('add_complaint') }}" method="POST">
+            <div class="form-group">
+                <label>Complaint ID</label>
+                <input type="text" name="complaint_id" class="form-control" placeholder="e.g. CMP001" required>
+            </div>
+            <div class="form-group">
+                <label>Time</label>
+                <input type="time" name="complaint_time" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label>Location</label>
+                <input type="text" name="location" class="form-control" placeholder="e.g. Sector 5, Main Road" required>
+            </div>
+            <div class="form-group">
+                <label>Status</label>
+                <select name="status" class="form-control">
+                    <option value="Pending">Pending</option>
+                    <option value="Resolved">Resolved</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Assign to Staff</label>
+                <select name="staff_id" class="form-control">
+                    <option value="">— Unassigned —</option>
+                    {% for s in staff %}
+                    <option value="{{ s.Staff_ID }}">{{ s.Name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">Submit Complaint</button>
+        </form>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal" id="editComplaintModal">
+    <div class="modal-content">
+        <button class="close-btn" onclick="closeModal('editComplaintModal')"><i class="fa-solid fa-xmark"></i></button>
+        <h2 style="margin-bottom: 1.5rem;">Update Complaint</h2>
+        <form id="editComplaintForm" method="POST">
+            <div class="form-group">
+                <label>Location</label>
+                <input type="text" name="location" id="edit_location" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label>Status</label>
+                <select name="status" id="edit_status" class="form-control">
+                    <option value="Pending">Pending</option>
+                    <option value="Resolved">Resolved</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Assign to Staff</label>
+                <select name="staff_id" id="edit_staff_id" class="form-control">
+                    <option value="">— Unassigned —</option>
+                    {% for s in staff %}
+                    <option value="{{ s.Staff_ID }}">{{ s.Name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">Save Changes</button>
+        </form>
+    </div>
+</div>
+
+<script>
+function openEditModal(id, loc, status, staff_id) {
+    document.getElementById('editComplaintForm').action = "/complaints/edit/" + id;
+    document.getElementById('edit_location').value = loc;
+    document.getElementById('edit_status').value = status;
+    document.getElementById('edit_staff_id').value = staff_id;
+    openModal('editComplaintModal');
+}
+</script>
+{% endblock %}

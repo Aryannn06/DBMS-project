@@ -1,0 +1,127 @@
+{% extends "layout.html" %}
+
+{% block title %}Manage Vehicles{% endblock %}
+
+{% block content %}
+<div class="card" style="margin-bottom: 2rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <h2 style="font-size: 1.15rem; font-weight: 600;">Vehicle Fleet</h2>
+        <button class="btn btn-primary" onclick="openModal('addVehicleModal')">
+            <i class="fa-solid fa-plus"></i> Register Vehicle
+        </button>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Registration No</th>
+                    <th>Driver</th>
+                    <th>Assigned Staff</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for v in vehicles %}
+                <tr>
+                    <td>{{ v.Vehicle_ID }}</td>
+                    <td><span class="badge neutral">{{ v.Vehicle_No }}</span></td>
+                    <td style="font-weight: 500;">{{ v.Driver }}</td>
+                    <td>{{ v.StaffName or '—' }}</td>
+                    <td>
+                        <div style="display: flex; gap: 0.4rem;">
+                            <button class="btn btn-outline btn-sm" data-id="{{ v.Vehicle_ID }}" data-no="{{ v.Vehicle_No }}" data-driver="{{ v.Driver }}" data-staff="{{ v.Staff_ID or '' }}" onclick="openEditModal(this.dataset.id, this.dataset.no, this.dataset.driver, this.dataset.staff)">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                            <form action="{{ url_for('delete_vehicle', id=v.Vehicle_ID) }}" method="POST" onsubmit="return confirm('Delete this vehicle?');">
+                                <button type="submit" class="btn btn-danger btn-sm"><i class="fa-solid fa-trash"></i></button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5">
+                        <div class="empty-state">
+                            <i class="fa-solid fa-truck"></i>
+                            <p>No vehicles registered yet.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Add Modal -->
+<div class="modal" id="addVehicleModal">
+    <div class="modal-content">
+        <button class="close-btn" onclick="closeModal('addVehicleModal')"><i class="fa-solid fa-xmark"></i></button>
+        <h2 style="margin-bottom: 1.5rem;">Register Vehicle</h2>
+        <form action="{{ url_for('add_vehicle') }}" method="POST">
+            <div class="form-group">
+                <label>Vehicle ID</label>
+                <input type="number" name="vehicle_id" class="form-control" placeholder="e.g. 1" required>
+            </div>
+            <div class="form-group">
+                <label>Registration Number</label>
+                <input type="text" name="vehicle_no" class="form-control" placeholder="e.g. GV-01-AB-1234" required>
+            </div>
+            <div class="form-group">
+                <label>Driver Name</label>
+                <input type="text" name="driver" class="form-control" placeholder="Enter driver name" required>
+            </div>
+            <div class="form-group">
+                <label>Assign to Staff</label>
+                <select name="staff_id" class="form-control">
+                    <option value="">— None —</option>
+                    {% for s in staff %}
+                    <option value="{{ s.Staff_ID }}">{{ s.Name }} (ID: {{ s.Staff_ID }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">Save Vehicle</button>
+        </form>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal" id="editVehicleModal">
+    <div class="modal-content">
+        <button class="close-btn" onclick="closeModal('editVehicleModal')"><i class="fa-solid fa-xmark"></i></button>
+        <h2 style="margin-bottom: 1.5rem;">Edit Vehicle</h2>
+        <form id="editVehicleForm" method="POST">
+            <div class="form-group">
+                <label>Registration Number</label>
+                <input type="text" name="vehicle_no" id="edit_vehicle_no" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label>Driver Name</label>
+                <input type="text" name="driver" id="edit_driver" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label>Assign to Staff</label>
+                <select name="staff_id" id="edit_staff_id" class="form-control">
+                    <option value="">— None —</option>
+                    {% for s in staff %}
+                    <option value="{{ s.Staff_ID }}">{{ s.Name }} (ID: {{ s.Staff_ID }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">Update Vehicle</button>
+        </form>
+    </div>
+</div>
+
+<script>
+function openEditModal(id, vehicle_no, driver, staff_id) {
+    document.getElementById('editVehicleForm').action = "/vehicles/edit/" + id;
+    document.getElementById('edit_vehicle_no').value = vehicle_no;
+    document.getElementById('edit_driver').value = driver;
+    document.getElementById('edit_staff_id').value = staff_id;
+    openModal('editVehicleModal');
+}
+</script>
+{% endblock %}

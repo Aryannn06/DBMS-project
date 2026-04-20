@@ -1,0 +1,65 @@
+{% extends "layout.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+    {% if error %}
+    <div class="flash error">
+        <i class="fa-solid fa-circle-xmark"></i>
+        {{ error }}
+    </div>
+    {% else %}
+    <div class="dashboard-grid">
+        <div class="card stat-card">
+            <div class="stat-accent"></div>
+            <div class="stat-label">Total Staff</div>
+            <div class="stat-value">{{ stats.staff_count }}</div>
+            <i class="fa-solid fa-users stat-icon"></i>
+        </div>
+
+        <div class="card stat-card">
+            <div class="stat-accent"></div>
+            <div class="stat-label">Active Vehicles</div>
+            <div class="stat-value">{{ stats.vehicle_count }}</div>
+            <i class="fa-solid fa-truck-fast stat-icon"></i>
+        </div>
+
+        <div class="card stat-card">
+            <div class="stat-accent"></div>
+            <div class="stat-label">Pending Complaints</div>
+            <div class="stat-value">{{ stats.pending_complaints }}</div>
+            <i class="fa-solid fa-circle-exclamation stat-icon"></i>
+        </div>
+
+        <div class="card stat-card">
+            <div class="stat-accent"></div>
+            <div class="stat-label">Managed Bins</div>
+            <div class="stat-value">{{ stats.total_bins }}</div>
+            <i class="fa-solid fa-trash-can stat-icon"></i>
+        </div>
+    </div>
+
+    <div class="quick-grid">
+        <div class="card">
+            <h3 style="margin-bottom: 1.25rem; font-size: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                <i class="fa-solid fa-bolt" style="color: var(--warning);"></i>
+                Quick Actions
+            </h3>
+            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                <a href="{{ url_for('staff') }}" class="btn btn-primary btn-sm"><i class="fa-solid fa-user-plus"></i> Add Staff</a>
+                <a href="{{ url_for('complaints') }}" class="btn btn-outline btn-sm"><i class="fa-regular fa-eye"></i> View Complaints</a>
+                <a href="{{ url_for('reports') }}" class="btn btn-success btn-sm"><i class="fa-solid fa-file-export"></i> Reports</a>
+            </div>
+        </div>
+        <div class="card">
+            <h3 style="margin-bottom: 1rem; font-size: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                <i class="fa-solid fa-shield-halved" style="color: var(--success);"></i>
+                System Status
+            </h3>
+            <p style="color: var(--text-body); line-height: 1.7; font-size: 0.9rem;">
+                Connected to <strong>MySQL</strong> database <code style="background: var(--bg-main); padding: 2px 6px; border-radius: 4px; font-size: 0.8rem;">swm</code>. All services are running normally.
+            </p>
+        </div>
+    </div>
+    {% endif %}
+{% endblock %}

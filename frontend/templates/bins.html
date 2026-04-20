@@ -1,0 +1,156 @@
+{% extends "layout.html" %}
+
+{% block title %}Manage Garbage Bins{% endblock %}
+
+{% block content %}
+<div class="card" style="margin-bottom: 2rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <h2 style="font-size: 1.15rem; font-weight: 600;">Bin Deployments</h2>
+        <button class="btn btn-primary" onclick="openModal('addBinModal')">
+            <i class="fa-solid fa-plus"></i> Add Bin
+        </button>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Bin ID</th>
+                    <th>Type</th>
+                    <th>Capacity</th>
+                    <th>Collection Time</th>
+                    <th>Vehicle</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in bins %}
+                <tr>
+                    <td>{{ b.Bin_ID }}</td>
+                    <td>
+                        {% if b.Garbage_Type == 'Recyclable' %}
+                        <span class="badge resolved">{{ b.Garbage_Type }}</span>
+                        {% elif b.Garbage_Type == 'Hazardous' %}
+                        <span class="badge pending">{{ b.Garbage_Type }}</span>
+                        {% else %}
+                        <span class="badge neutral">{{ b.Garbage_Type }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ b.Capacity }} L</td>
+                    <td>{{ b.Collection_Time or '—' }}</td>
+                    <td>{{ b.Vehicle_No or '—' }}</td>
+                    <td>
+                        <div style="display: flex; gap: 0.4rem;">
+                            <button class="btn btn-outline btn-sm" data-id="{{ b.Bin_ID }}" data-type="{{ b.Garbage_Type }}" data-capacity="{{ b.Capacity }}" data-time="{{ b.Collection_Time or '' }}" data-vid="{{ b.Vehicle_ID or '' }}" onclick="openEditModal(this.dataset.id, this.dataset.type, this.dataset.capacity, this.dataset.time, this.dataset.vid)">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                            <form action="{{ url_for('delete_bin', id=b.Bin_ID) }}" method="POST" onsubmit="return confirm('Remove this bin?');">
+                                <button type="submit" class="btn btn-danger btn-sm"><i class="fa-solid fa-trash"></i></button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6">
+                        <div class="empty-state">
+                            <i class="fa-solid fa-trash-can"></i>
+                            <p>No bins placed yet.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Add Modal -->
+<div class="modal" id="addBinModal">
+    <div class="modal-content">
+        <button class="close-btn" onclick="closeModal('addBinModal')"><i class="fa-solid fa-xmark"></i></button>
+        <h2 style="margin-bottom: 1.5rem;">Add Garbage Bin</h2>
+        <form action="{{ url_for('add_bin') }}" method="POST">
+            <div class="form-group">
+                <label>Bin ID</label>
+                <input type="text" name="bin_id" class="form-control" placeholder="e.g. BIN001" required>
+            </div>
+            <div class="form-group">
+                <label>Garbage Type</label>
+                <select name="garbage_type" class="form-control" required>
+                    <option value="General">General</option>
+                    <option value="Recyclable">Recyclable</option>
+                    <option value="Hazardous">Hazardous</option>
+                    <option value="Organic">Organic</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Capacity (Litres)</label>
+                <input type="number" name="capacity" class="form-control" placeholder="e.g. 500" required>
+            </div>
+            <div class="form-group">
+                <label>Collection Time</label>
+                <input type="time" name="collection_time" class="form-control">
+            </div>
+            <div class="form-group">
+                <label>Assign to Vehicle</label>
+                <select name="vehicle_id" class="form-control">
+                    <option value="">— None —</option>
+                    {% for v in vehicles %}
+                    <option value="{{ v.Vehicle_ID }}">{{ v.Vehicle_No }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">Add Bin</button>
+        </form>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal" id="editBinModal">
+    <div class="modal-content">
+        <button class="close-btn" onclick="closeModal('editBinModal')"><i class="fa-solid fa-xmark"></i></button>
+        <h2 style="margin-bottom: 1.5rem;">Edit Bin</h2>
+        <form id="editBinForm" method="POST">
+            <div class="form-group">
+                <label>Garbage Type</label>
+                <select name="garbage_type" id="edit_garbage_type" class="form-control" required>
+                    <option value="General">General</option>
+                    <option value="Recyclable">Recyclable</option>
+                    <option value="Hazardous">Hazardous</option>
+                    <option value="Organic">Organic</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Capacity (Litres)</label>
+                <input type="number" name="capacity" id="edit_capacity" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label>Collection Time</label>
+                <input type="time" name="collection_time" id="edit_collection_time" class="form-control">
+            </div>
+            <div class="form-group">
+                <label>Assign to Vehicle</label>
+                <select name="vehicle_id" id="edit_vehicle_id" class="form-control">
+                    <option value="">— None —</option>
+                    {% for v in vehicles %}
+                    <option value="{{ v.Vehicle_ID }}">{{ v.Vehicle_No }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">Update Bin</button>
+        </form>
+    </div>
+</div>
+
+<script>
+function openEditModal(id, gtype, cap, time, vid) {
+    document.getElementById('editBinForm').action = "/bins/edit/" + id;
+    document.getElementById('edit_garbage_type').value = gtype;
+    document.getElementById('edit_capacity').value = cap;
+    document.getElementById('edit_collection_time').value = time;
+    document.getElementById('edit_vehicle_id').value = vid;
+    openModal('editBinModal');
+}
+</script>
+{% endblock %}

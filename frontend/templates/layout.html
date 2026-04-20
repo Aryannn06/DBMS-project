@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="GreenVille Smart Waste Management System - Municipal Waste Operations Dashboard">
+    <title>GreenVille - Smart Waste Management</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Animated background glowing blobs -->
+    <div class="ambient-shape shape-blue"></div>
+    <div class="ambient-shape shape-pink"></div>
+    <div class="ambient-shape shape-purple"></div>
+
+
+    <aside class="sidebar">
+        <div class="brand">
+            <i class="fa-solid fa-leaf"></i>
+            GreenVille SWM
+        </div>
+        <ul class="nav-links">
+            <li>
+                <a href="{{ url_for('index') }}" class="{{ 'active' if request.endpoint == 'index' }}">
+                    <i class="fa-solid fa-house"></i>
+                    Dashboard
+                </a>
+            </li>
+            <li>
+                <a href="{{ url_for('staff') }}" class="{{ 'active' if request.endpoint == 'staff' }}">
+                    <i class="fa-solid fa-users"></i>
+                    Staff
+                </a>
+            </li>
+            <li>
+                <a href="{{ url_for('vehicles') }}" class="{{ 'active' if request.endpoint == 'vehicles' }}">
+                    <i class="fa-solid fa-truck"></i>
+                    Vehicles
+                </a>
+            </li>
+            <li>
+                <a href="{{ url_for('bins') }}" class="{{ 'active' if request.endpoint == 'bins' }}">
+                    <i class="fa-solid fa-trash-can"></i>
+                    Garbage Bins
+                </a>
+            </li>
+            <li>
+                <a href="{{ url_for('complaints') }}" class="{{ 'active' if request.endpoint == 'complaints' }}">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    Complaints
+                </a>
+            </li>
+            <li>
+                <a href="{{ url_for('reports') }}" class="{{ 'active' if request.endpoint == 'reports' }}">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    Reports
+                </a>
+            </li>
+        </ul>
+    </aside>
+
+    <main class="main-content">
+        <header>
+            <h1 class="page-title">{% block title %}Dashboard{% endblock %}</h1>
+            <div class="header-actions">
+                <div class="header-pill">
+                    <i class="fa-regular fa-clock"></i>
+                    <span id="current-time"></span>
+                </div>
+                <div class="header-pill">
+                    <i class="fa-solid fa-circle-user" style="color: var(--primary);"></i>
+                    Admin
+                </div>
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="flash {{ category }}">
+                            <i class="fa-solid {{ 'fa-circle-check' if category == 'success' else 'fa-circle-xmark' }}"></i>
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <script>
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('current-time').textContent = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+        }
+        setInterval(updateTime, 1000);
+        updateTime();
+
+        function openModal(id) {
+            document.getElementById(id).classList.add('active');
+        }
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+        // Close modal on outside click
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('modal')) {
+                e.target.classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>

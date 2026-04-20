@@ -1,0 +1,136 @@
+{% extends "layout.html" %}
+
+{% block title %}Manage Staff{% endblock %}
+
+{% block content %}
+<div class="card" style="margin-bottom: 2rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <h2 style="font-size: 1.15rem; font-weight: 600;">Staff Directory</h2>
+        <button class="btn btn-primary" onclick="openModal('addStaffModal')">
+            <i class="fa-solid fa-user-plus"></i> Add Staff
+        </button>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Contact</th>
+                    <th>Shift</th>
+                    <th>Email</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in staff %}
+                <tr>
+                    <td>{{ s.Staff_ID }}</td>
+                    <td style="font-weight: 600; color: var(--text-dark);">{{ s.Name }}</td>
+                    <td>{{ s.Contact_No or '—' }}</td>
+                    <td><span class="badge info">{{ s.Staff_Shift or 'Unassigned' }}</span></td>
+                    <td>{{ s.Email or '—' }}</td>
+                    <td>
+                        <div style="display: flex; gap: 0.4rem;">
+                            <button class="btn btn-outline btn-sm" data-id="{{ s.Staff_ID }}" data-name="{{ s.Name }}" data-contact="{{ s.Contact_No or '' }}" data-shift="{{ s.Staff_Shift or '' }}" data-email="{{ s.Email or '' }}" onclick="openEditModal(this.dataset.id, this.dataset.name, this.dataset.contact, this.dataset.shift, this.dataset.email)">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                            <form action="{{ url_for('delete_staff', id=s.Staff_ID) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this staff member?');">
+                                <button type="submit" class="btn btn-danger btn-sm"><i class="fa-solid fa-trash"></i></button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6">
+                        <div class="empty-state">
+                            <i class="fa-solid fa-users"></i>
+                            <p>No staff records found. Add your first staff member.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Add Modal -->
+<div class="modal" id="addStaffModal">
+    <div class="modal-content">
+        <button class="close-btn" onclick="closeModal('addStaffModal')"><i class="fa-solid fa-xmark"></i></button>
+        <h2 style="margin-bottom: 1.5rem;">Add Staff Member</h2>
+        <form action="{{ url_for('add_staff') }}" method="POST">
+            <div class="form-group">
+                <label>Staff ID</label>
+                <input type="number" name="staff_id" class="form-control" placeholder="e.g. 101" required>
+            </div>
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" name="name" class="form-control" placeholder="Enter full name" required>
+            </div>
+            <div class="form-group">
+                <label>Contact Number</label>
+                <input type="text" name="contact" class="form-control" placeholder="e.g. 9876543210">
+            </div>
+            <div class="form-group">
+                <label>Shift</label>
+                <select name="shift" class="form-control">
+                    <option value="Morning">Morning</option>
+                    <option value="Afternoon">Afternoon</option>
+                    <option value="Night">Night</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" name="email" class="form-control" placeholder="name@example.com">
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">Save Staff Member</button>
+        </form>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal" id="editStaffModal">
+    <div class="modal-content">
+        <button class="close-btn" onclick="closeModal('editStaffModal')"><i class="fa-solid fa-xmark"></i></button>
+        <h2 style="margin-bottom: 1.5rem;">Edit Staff Member</h2>
+        <form id="editStaffForm" method="POST">
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" name="name" id="edit_name" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label>Contact Number</label>
+                <input type="text" name="contact" id="edit_contact" class="form-control">
+            </div>
+            <div class="form-group">
+                <label>Shift</label>
+                <select name="shift" id="edit_shift" class="form-control">
+                    <option value="Morning">Morning</option>
+                    <option value="Afternoon">Afternoon</option>
+                    <option value="Night">Night</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" name="email" id="edit_email" class="form-control">
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">Update Staff</button>
+        </form>
+    </div>
+</div>
+
+<script>
+function openEditModal(id, name, contact, shift, email) {
+    document.getElementById('editStaffForm').action = "/staff/edit/" + id;
+    document.getElementById('edit_name').value = name;
+    document.getElementById('edit_contact').value = contact;
+    document.getElementById('edit_shift').value = shift;
+    document.getElementById('edit_email').value = email;
+    openModal('editStaffModal');
+}
+</script>
+{% endblock %}

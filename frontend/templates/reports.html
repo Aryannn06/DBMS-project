@@ -1,0 +1,158 @@
+{% extends "layout.html" %}
+
+{% block title %}Reports{% endblock %}
+
+{% block content %}
+
+<!-- Summary Stats -->
+<div class="report-summary">
+    <div class="report-stat">
+        <div class="stat-num">{{ report_stats.total_reports }}</div>
+        <div class="stat-desc">Total Reports</div>
+    </div>
+    <div class="report-stat">
+        <div class="stat-num">{{ report_stats.daily_count }}</div>
+        <div class="stat-desc">Daily Reports</div>
+    </div>
+    <div class="report-stat">
+        <div class="stat-num">{{ report_stats.weekly_count }}</div>
+        <div class="stat-desc">Weekly Reports</div>
+    </div>
+    <div class="report-stat">
+        <div class="stat-num">{{ report_stats.monthly_count }}</div>
+        <div class="stat-desc">Monthly Reports</div>
+    </div>
+</div>
+
+<div class="card" style="margin-bottom: 2rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <h2 style="font-size: 1.15rem; font-weight: 600;">Operations Reports</h2>
+        <div style="display: flex; gap: 0.75rem;">
+            <button class="btn btn-success" onclick="openModal('generateReportModal')">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Auto-Generate Today's Report
+            </button>
+            <button class="btn btn-primary" onclick="openModal('addReportModal')">
+                <i class="fa-solid fa-plus"></i> Manual Report
+            </button>
+        </div>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Report ID</th>
+                    <th>Date</th>
+                    <th>Type</th>
+                    <th>Prepared By</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in reports %}
+                <tr>
+                    <td style="font-weight: 600; color: var(--text-dark);">{{ r.Report_ID }}</td>
+                    <td>{{ r.Report_Date }}</td>
+                    <td>
+                        {% if r.Report_Type == 'Daily' %}
+                        <span class="badge info">Daily</span>
+                        {% elif r.Report_Type == 'Weekly' %}
+                        <span class="badge resolved">Weekly</span>
+                        {% elif r.Report_Type == 'Monthly' %}
+                        <span class="badge pending">Monthly</span>
+                        {% else %}
+                        <span class="badge neutral">{{ r.Report_Type }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ r.StaffName }}</td>
+                    <td>
+                        <div style="display: flex; gap: 0.4rem;">
+                            <a href="{{ url_for('view_report', id=r.Report_ID, staff_id=r.Staff_ID) }}" class="btn btn-outline btn-sm">
+                                <i class="fa-solid fa-eye"></i> View
+                            </a>
+                            <form action="{{ url_for('delete_report', id=r.Report_ID, staff_id=r.Staff_ID) }}" method="POST" onsubmit="return confirm('Delete this report?');">
+                                <button type="submit" class="btn btn-danger btn-sm"><i class="fa-solid fa-trash"></i></button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5">
+                        <div class="empty-state">
+                            <i class="fa-solid fa-chart-pie"></i>
+                            <p>No reports generated yet. Click "Auto-Generate" to create today's report.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Auto Generate Modal -->
+<div class="modal" id="generateReportModal">
+    <div class="modal-content">
+        <button class="close-btn" onclick="closeModal('generateReportModal')"><i class="fa-solid fa-xmark"></i></button>
+        <h2 style="margin-bottom: 0.5rem;">Auto-Generate Report</h2>
+        <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1.5rem;">This will create a report summarizing today's operations automatically.</p>
+        <form action="{{ url_for('generate_report') }}" method="POST">
+            <div class="form-group">
+                <label>Prepared By (Staff)</label>
+                <select name="staff_id" class="form-control" required>
+                    {% for s in staff %}
+                    <option value="{{ s.Staff_ID }}">{{ s.Name }} (ID: {{ s.Staff_ID }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Report Type</label>
+                <select name="report_type" class="form-control">
+                    <option value="Daily">Daily</option>
+                    <option value="Weekly">Weekly</option>
+                    <option value="Monthly">Monthly</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-success" style="width: 100%; justify-content: center;">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Generate Report
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Manual Add Modal -->
+<div class="modal" id="addReportModal">
+    <div class="modal-content">
+        <button class="close-btn" onclick="closeModal('addReportModal')"><i class="fa-solid fa-xmark"></i></button>
+        <h2 style="margin-bottom: 1.5rem;">Add Report Manually</h2>
+        <form action="{{ url_for('add_report') }}" method="POST">
+            <div class="form-group">
+                <label>Report ID</label>
+                <input type="text" name="report_id" class="form-control" placeholder="e.g. RPT001" required>
+            </div>
+            <div class="form-group">
+                <label>Prepared By (Staff)</label>
+                <select name="staff_id" class="form-control" required>
+                    {% for s in staff %}
+                    <option value="{{ s.Staff_ID }}">{{ s.Name }} (ID: {{ s.Staff_ID }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Report Date</label>
+                <input type="date" name="report_date" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label>Report Type</label>
+                <select name="report_type" class="form-control">
+                    <option value="Daily">Daily</option>
+                    <option value="Weekly">Weekly</option>
+                    <option value="Monthly">Monthly</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">Save Report</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
